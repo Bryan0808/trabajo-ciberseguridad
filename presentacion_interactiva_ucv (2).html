@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustentación Académica: Comportamiento Digital y Ciberseguridad - UCV</title>
+    <!-- Fuentes de Google de alta legibilidad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconografía vectorial segura (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* CONFIGURACIÓN GLOBAL Y COLORES DE CIBERSEGURIDAD */
+        :root {
+            --bg-dark-primary: #070a13;
+            --bg-dark-secondary: #0d111d;
+            --bg-tile: rgba(17, 24, 39, 0.7);
+            --accent-blue: #38bdf8;
+            --accent-blue-hover: #0ea5e9;
+            --accent-red: #f43f5e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --ucv-white: #ffffff;
+            --border-color: rgba(51, 65, 85, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #030712;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* LIENZO DE LA DIAPOSITIVA (Proporción Estándar HD 16:9) */
+        .presentation-canvas {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            background-color: var(--bg-dark-primary);
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* VISTA MAXIMIZADA DE RESPALDO (Si el entorno restringe Fullscreen nativo) */
+        .presentation-canvas.simulated-fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            z-index: 999999 !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+
+        /* ESTRUCTURA INDIVIDUAL DE CADA SLIDE */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 130px 80px 80px 80px; /* Margen superior amplio para proteger el logo */
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            z-index: 1;
+            background: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.05) 0%, transparent 60%);
+        }
+
+        .slide.active {
+            display: flex;
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* CONTENEDOR INTELIGENTE DEL LOGO - ESQUINA SUPERIOR IZQUIERDA */
+        .ucv-logo-header {
+            position: absolute;
+            top: 35px;
+            left: 50px;
+            height: 55px;
+            background-color: var(--ucv-white);
+            padding: 6px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Imagen original (Se ocultará automáticamente si no existe el archivo) */
+        .ucv-logo-header img {
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Logotipo de respaldo en CSS (Solo se activa si la imagen original falla) */
+        .ucv-fallback-badge {
+            display: none; /* Controlado dinámicamente con JS */
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ucv-fallback-badge .shield-icon {
+            width: 28px;
+            height: 28px;
+            background: #0f172a;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ucv-fallback-badge .shield-icon i {
+            color: var(--accent-blue);
+            font-size: 14px;
+        }
+
+        .ucv-fallback-badge .brand-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+
+        .ucv-fallback-badge .brand-text span {
+            font-size: 8px;
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* DATOS ACADÉMICOS DE CABECERA (Lado derecho de todo el PPT) */
+        .academic-header-right {
+            position: absolute;
+            top: 45px;
+            right: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            z-index: 90;
+        }
+
+        .academic-header-right .dept {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .academic-header-right .project-tag {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* TÍTULOS DE DIAPOSITIVA */
+        .slide-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-primary);
+            border-left: 5px solid var(--accent-blue);
+            padding-left: 20px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .content-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        /* ESTRUCTURAS DE RETÍCULA */
+        .grid-layout-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .grid-layout-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+        }
+
+        .info-card {
+            background-color: var(--bg-tile);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .info-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.06);
+        }
+
+        .info-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            color: var(--accent-blue);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* SECCIONES NUMÉRICAS DESTACADAS */
+        .metric-block {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+            background: rgba(30, 41, 59, 0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 35px;
+        }
+
+        .big-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 80px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            line-height: 1;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metric-desc h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        /* DISEÑO DE TABLA ACADÉMICA */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #0f172a;
+            color: var(--accent-blue);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 2px solid var(--accent-blue);
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            color: var(--text-primary);
+            background-color: rgba(30, 41, 59, 0.25);
+        }
+
+        /* GRÁFICO DE BARRAS DINÁMICO */
+        .chart-box {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: var(--bg-tile);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .chart-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .chart-meta {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chart-track-bg {
+            height: 10px;
+            background-color: #1e293b;
+            border-radius: 5px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .chart-fill-anim {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #0284c7);
+            border-radius: 5px;
+            width: 0;
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* PORTADA DEL PROYECTO */
+        .slide-cover {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 140px;
+        }
+
+        .slide-cover h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            max-width: 1100px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-cover .sub-title {
+            font-size: 18px;
+            color: var(--accent-blue);
+            margin-bottom: 35px;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 100%;
+            margin-top: 25px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 25px;
+        }
+
+        .member-box {
+            text-align: center;
+        }
+
+        .member-box .name {
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .member-box .role {
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* BARRA DE NAVEGACIÓN INFERIOR (CONTROLES) */
+        .navigation-dock {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--bg-dark-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 50px;
+            z-index: 110;
+        }
+
+        .timeline-track {
+            flex-grow: 1;
+            margin: 0 40px;
+            height: 4px;
+            background-color: #1e293b;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .timeline-fill {
+            height: 100%;
+            width: 0;
+            background-color: var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+
+        .actions-block {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-button {
+            background-color: #1e293b;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-button:hover {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: var(--bg-dark-primary);
+        }
+
+        .counter-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* DISEÑO DE CITAS DESTACADAS */
+        .quote-block {
+            background: rgba(56, 189, 248, 0.04);
+            border-left: 4px solid var(--accent-blue);
+            padding: 25px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 15px;
+        }
+
+        .quote-block p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            font-style: italic;
+        }
+
+        .badge-outline {
+            display: inline-block;
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-canvas">
+    
+    <!-- BRANDING CON RESPALDO INTELIGENTE (Solución al error de imagen no encontrada) -->
+    <div class="ucv-logo-header">
+        <!-- Si el archivo local no existe, se ejecuta onerror directamente en línea, ocultando la imagen y activando el logo en CSS -->
+        <img src="image_46ca05.png" alt="Universidad César Vallejo Logo" onerror="this.style.display='none'; document.getElementById('ucv-css-logo').style.display='flex';">
+        
+        <div class="ucv-fallback-badge" id="ucv-css-logo">
+            <div class="shield-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="brand-text">
+                UCV
+                <span>CÉSAR VALLEJO</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATOS INSTITUCIONALES DEL TRABAJO -->
+    <div class="academic-header-right">
+        <span class="dept">Ciberseguridad y Sistemas</span>
+        <span class="project-tag">Sustentación de Investigación | Grupo 2</span>
+    </div>
+
+    <!-- DIAPOSITIVA 1: PORTADA -->
+    <div class="slide active" id="slide-1">
+        <div class="content-body slide-cover">
+            <h1>Comportamiento Digital para la Protección de la Suplantación de Identidad</h1>
+            <p class="sub-title">Sustentación Académica de Grado - UCV 2026</p>
+            
+            <div class="team-grid">
+                <div class="member-box">
+                    <p class="name">Cabrera C., Lidia</p>
+                    <p class="role">Expositor 1</p>
+                </div>
+                <div class="member-box">
+                    <p class="name">Canchari C., Andrés</p>
+                    <p class="role">Expositor 2</p>
+                </div>
+                <div class="member-box">
+                    <p class="name">Changano O., Bairon</p>
+                    <p class="role">Expositor 3</p>
+                </div>
+                <div class="member-box">
+                    <p class="name">Flores H., Bryan</p>
+                    <p class="role">Expositor 4</p>
+                </div>
+                <div class="member-box">
+                    <p class="name">Gonzales A., Santiago</p>
+                    <p class="role">Expositor 5</p>
+                </div>
+            </div>
+            
+            <p style="margin-top: 25px; font-size: 13px; color: var(--accent-blue);">Asesor Académico: Dr. Ordoñez Pérez Adilio Christian</p>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 2: REALIDAD NACIONAL -->
+    <div class="slide" id="slide-2">
+        <h2 class="slide-title">Problemática en el Contexto Peruano</h2>
+        <div class="content-body">
+            <div class="grid-layout-2">
+                <div class="metric-block">
+                    <div class="big-number">01</div>
+                    <div class="metric-desc">
+                        <h3>Índice de Incidencia</h3>
+                        <p style="color: var(--accent-blue); font-weight: 600;">La suplantación de identidad encabeza los reportes de fraude en canales digitales nacionales.</p>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 12px; color: var(--accent-blue); font-family: 'Space Grotesk'; font-size: 22px;">Inercia Operativa e Ingeniería Social</h3>
+                    <p style="margin-bottom: 12px; font-size: 15px; color: var(--text-secondary);">El acelerado despliegue de soluciones transaccionales inmediatas (Yape, Plin y Banca Digital) no se alineó con planes nacionales integrales de alfabetización y salud digital ciudadana.</p>
+                    <p style="font-size: 15px; color: var(--text-secondary);">Los vectores maliciosos logran explotar hábilmente los automatismos del usuario y el pánico artificial para forzar el vaciado del patrimonio familiar en cuestión de minutos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 3: FORMULACIÓN Y OBJETIVOS -->
+    <div class="slide" id="slide-3">
+        <h2 class="slide-title">Formulación y Objetivos del Proyecto</h2>
+        <div class="content-body">
+            <div class="grid-layout-3">
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-crosshairs"></i> General</h3>
+                    <p>Implementar un modelo de comportamiento digital proactivo y diseñar una solución interactiva de autoprotección inmediata frente a intentos de fraude en el territorio peruano.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-users"></i> Específico 1</h3>
+                    <p>Evaluar empíricamente las dinámicas comportamentales de riesgo en dos grupos: la indefensión digital en adultos mayores y la distracción operativa en jóvenes.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-shield-virus"></i> Específico 2</h3>
+                    <p>Estructurar un mecanismo de respuesta automática (Protocolo SOS) capaz de interrumpir los flujos de engaño del atacante en un rango crítico menor a los 3 minutos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 4: VECTORES ANALIZADOS -->
+    <div class="slide" id="slide-4">
+        <h2 class="slide-title">Vectores Críticos de Suplantación</h2>
+        <div class="content-body">
+            <div class="grid-layout-3">
+                <div class="info-card" style="border-top: 4px solid var(--accent-red);">
+                    <h3 style="color: var(--accent-red);"><i class="fa-solid fa-envelope-open-text"></i> Smishing & Phishing</h3>
+                    <p>Servicios de mensajería falsa que emulan la identidad visual de la banca para redireccionar al usuario a portales clonados de captura de credenciales.</p>
+                </div>
+                <div class="info-card" style="border-top: 4px solid var(--accent-red);">
+                    <h3 style="color: var(--accent-red);"><i class="fa-solid fa-microphone-lines"></i> Vishing Social</h3>
+                    <p>Llamadas estructuradas mediante guiones agresivos de urgencia legal o bancaria para coaccionar la entrega oral de claves dinámicas de seguridad.</p>
+                </div>
+                <div class="info-card" style="border-top: 4px solid var(--accent-red);">
+                    <h3 style="color: var(--accent-red);"><i class="fa-solid fa-sim-card"></i> SIM Hijacking</h3>
+                    <p>Adquisición ilegal de la titularidad telefónica mediante debilidades en los canales postventa de los operadores, interceptando mensajes de autenticación robusta.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 5: DATA ESTADÍSTICA -->
+    <div class="slide" id="slide-5">
+        <h2 class="slide-title">Distribución y Frecuencia de los Ataques</h2>
+        <div class="content-body">
+            <div class="grid-layout-2">
+                <div class="chart-box">
+                    <div class="chart-row">
+                        <div class="chart-meta"><span>Sector Financiero (Banca y FinTech)</span><span>23.6%</span></div>
+                        <div class="chart-track-bg"><div class="chart-fill-anim" data-width="23.6%"></div></div>
+                    </div>
+                    <div class="chart-row">
+                        <div class="chart-meta"><span>Comercio Electrónico y Plataformas Retail</span><span>14.6%</span></div>
+                        <div class="chart-track-bg"><div class="chart-fill-anim" data-width="14.6%"></div></div>
+                    </div>
+                    <div class="chart-row">
+                        <div class="chart-meta"><span>Sector Salud y Servicios del Estado</span><span>8.2%</span></div>
+                        <div class="chart-track-bg"><div class="chart-fill-anim" data-width="8.2%"></div></div>
+                    </div>
+                </div>
+                <div style="padding-left: 20px;">
+                    <h3 style="color: var(--accent-blue); font-family: 'Space Grotesk'; font-size: 22px; margin-bottom: 12px;">Rentabilidad y Atracción Criminal</h3>
+                    <p style="margin-bottom: 12px; font-size: 15px; color: var(--text-secondary);">El ecosistema financiero representa la mayor tasa de retorno inmediato para el atacante, concentrando las pérdidas monetarias directas de las familias peruanas.</p>
+                    <p style="font-size: 15px; color: var(--text-secondary);">La debilidad en los factores de autenticación del eslabón humano destaca la necesidad imperiosa de herramientas de contención ágiles.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 6: DESIGN THINKING - EMPATIZAR -->
+    <div class="slide" id="slide-6">
+        <h2 class="slide-title">Design Thinking: 1. Empatizar con el Humano</h2>
+        <div class="content-body">
+            <div class="grid-layout-2">
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-hands-holding-child"></i> Grupo Vulnerable: Adultos Mayores</h3>
+                    <p style="margin-bottom: 8px;">• <strong>Dolor:</strong> Sensación de exclusión digital, miedo agudo a cometer errores irreversibles.</p>
+                    <p>• <strong>Necesidad:</strong> Requieren interfaces con mínima carga cognitiva, legibilidad aumentada y lenguaje libre de jerga técnica compleja.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-bolt"></i> Grupo Activo: Jóvenes Multitarea</h3>
+                    <p style="margin-bottom: 8px;">• <strong>Dolor:</strong> Sesgo de autoconfianza absoluta, toma de decisiones apresuradas bajo distracción.</p>
+                    <p>• <strong>Necesidad:</strong> Demandan advertencias en segundo plano de alta visibilidad que rompan con su inercia operativa acelerada.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 7: DESIGN THINKING - DEFINIR -->
+    <div class="slide" id="slide-7">
+        <h2 class="slide-title">Design Thinking: 2. Definición del Punto de Quiebre</h2>
+        <div class="content-body">
+            <div class="quote-block">
+                <p>"La ciberdefensa tradicional centra su atención en sofisticadas arquitecturas de seguridad interna, ignorando el estado de shock inicial de la víctima. Los denominados '10 minutos de oro' definen la frontera del desastre financiero: la ausencia de protocolos prácticos de auto-aislamiento conduce directamente a la pérdida patrimonial."</p>
+            </div>
+            <div class="grid-layout-3" style="margin-top: 25px;">
+                <div class="info-card" style="padding: 15px 20px;">
+                    <h4 style="color: var(--accent-blue); margin-bottom: 4px; font-size: 15px;">Parálisis Cognitiva</h4>
+                    <p style="font-size: 13px;">El secuestro emocional inducido por el atacante bloquea la capacidad de buscar ayuda externa oportuna.</p>
+                </div>
+                <div class="info-card" style="padding: 15px 20px;">
+                    <h4 style="color: var(--accent-blue); margin-bottom: 4px; font-size: 15px;">Complejidad Operativa</h4>
+                    <p style="font-size: 13px;">Las líneas tradicionales de soporte bancario imponen esperas largas y menús telefónicos inaccesibles.</p>
+                </div>
+                <div class="info-card" style="padding: 15px 20px;">
+                    <h4 style="color: var(--accent-blue); margin-bottom: 4px; font-size: 15px;">El Enfoque Empático</h4>
+                    <p style="font-size: 13px;">Diseñar una herramienta inmediata de bloqueo y defensa al alcance de un solo toque en pantalla.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 8: DESIGN THINKING - IDEAR -->
+    <div class="slide" id="slide-8">
+        <h2 class="slide-title">Design Thinking: 3. Ideación Estratégica</h2>
+        <div class="content-body">
+            <div class="grid-layout-2">
+                <div class="info-card" style="border: 1.5px solid var(--accent-blue);">
+                    <h3><i class="fa-solid fa-mobile-screen-button"></i> Concepto Propuesto: CiberAlerta Perú</h3>
+                    <p style="margin-bottom: 12px; font-size: 15px;">Un aplicativo de protección móvil caracterizado por un robusto <strong>Botón SOS</strong>.</p>
+                    <p style="font-size: 14px;">Este mecanismo asiste al usuario en la desconexión total del plano móvil: detiene la actividad telefónica sospechosa, envía reportes prediseñados y facilita la llamada directa de congelamiento hacia su entidad bancaria.</p>
+                </div>
+                <div style="padding-left: 15px;">
+                    <h3 style="font-family: 'Space Grotesk'; font-size: 20px; margin-bottom: 12px;">Por qué descartamos otras alternativas</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 10px; font-size: 15px;">Evaluamos folletos digitales informativos, simuladores web interactivos y cursos gamificados.</p>
+                    <p style="color: var(--text-secondary); font-size: 15px;"><strong>Conclusión de descarte:</strong> Son viables para capacitar lentamente, pero resultan inútiles en situaciones de estrés extremo donde el usuario requiere asistencia automatizada y en tiempo real.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 9: DESIGN THINKING - PROTOTIPAR -->
+    <div class="slide" id="slide-9">
+        <h2 class="slide-title">Design Thinking: 4. Estructuración del Prototipo</h2>
+        <div class="content-body">
+            <div class="grid-layout-3">
+                <div class="info-card">
+                    <h3 style="font-size: 18px;"><i class="fa-solid fa-magnifying-glass-chart"></i> Analizador Rápido</h3>
+                    <p>Diagnóstico inmediato de enlaces extraños recibidos en canales de mensajería para determinar su riesgo de phishing.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="font-size: 18px;"><i class="fa-solid fa-triangle-exclamation"></i> Botón de Pánico SOS</h3>
+                    <p>Interrupción total del ciclo de ataque al guiar de forma interactiva el aislamiento de la línea y el bloqueo bancario.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="font-size: 18px;"><i class="fa-solid fa-database"></i> Funcionamiento Offline</h3>
+                    <p>Todas las guías reactivas de emergencia se ejecutan de manera local, garantizando disponibilidad sin requerir datos móviles.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 10: SECCIÓN DEMOSTRACIÓN -->
+    <div class="slide" id="slide-10" style="background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 75%);">
+        <div class="content-body" style="text-align: center; justify-content: center; align-items: center;">
+            <div style="background-color: rgba(56, 189, 248, 0.06); border: 2px solid var(--accent-blue); padding: 45px; border-radius: 20px; max-width: 850px; box-shadow: 0 15px 40px rgba(0,0,0,0.4);">
+                <h3 style="font-family: 'Space Grotesk'; font-size: 40px; color: var(--accent-blue); margin-bottom: 15px; justify-content: center;">Demostración del Prototipo</h3>
+                <p style="font-size: 18px; color: var(--text-primary); margin-bottom: 25px; line-height: 1.6;">El equipo de investigación procederá con la simulación interactiva del aplicativo <strong>"CiberAlerta Perú"</strong> simulando un entorno crítico de ataque real.</p>
+                <span class="badge-outline"><i class="fa-solid fa-play"></i> Ejecutar Demo en Vivo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 11: DESIGN THINKING - EVALUAR -->
+    <div class="slide" id="slide-11">
+        <h2 class="slide-title">Design Thinking: 5. Fase de Evaluación</h2>
+        <div class="content-body">
+            <div style="background-color: var(--bg-tile); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Grupo de Pruebas</th>
+                            <th>Variable Evaluada</th>
+                            <th>Métrica Pre-Aplicativo</th>
+                            <th>Métrica Post-Aplicativo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Adultos Mayores (60+)</strong></td>
+                            <td>Tiempo promedio de contención del daño</td>
+                            <td>Parálisis de reacción (> 15 min)</td>
+                            <td style="color: var(--accent-blue); font-weight: 700;">2 min 15 seg promedio</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Jóvenes (18-25)</strong></td>
+                            <td>Tasa de detección efectiva de phishing</td>
+                            <td>45% de precisión general</td>
+                            <td style="color: var(--accent-blue); font-weight: 700;">94% de precisión general</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Muestra General</strong></td>
+                            <td>Retención de pasos clave del protocolo</td>
+                            <td>12% de retención procedimental</td>
+                            <td style="color: var(--accent-blue); font-weight: 700;">88% de retención cognitiva</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 12: CONCLUSIONES -->
+    <div class="slide" id="slide-12">
+        <h2 class="slide-title">Conclusiones Clave de la Investigación</h2>
+        <div class="content-body">
+            <div class="grid-layout-3">
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-users-gear"></i> Centralidad Humana</h3>
+                    <p>Las defensas criptográficas más potentes resultan ineficaces si los factores de estrés psicológico inducidos no son considerados al diseñar canales de seguridad ciudadana.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-arrows-to-eye"></i> Simplicidad Técnica</h3>
+                    <p>Eliminar tecnicismos complejos y reducir los tiempos de respuesta mediante usabilidad empática protege eficazmente a los segmentos más desatendidos.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-stopwatch-20"></i> Los 10 Minutos de Oro</h3>
+                    <p>Un sistema de reacción ágil y automatizado detiene eficazmente el desvío ilícito del patrimonio y mitiga el impacto de los incidentes de ingeniería social.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 13: PREGUNTAS -->
+    <div class="slide" id="slide-13">
+        <div class="content-body" style="justify-content: center; align-items: center; text-align: center;">
+            <div style="max-width: 800px;">
+                <h2 style="font-family: 'Space Grotesk'; font-size: 65px; color: var(--accent-blue); margin-bottom: 20px;">Ronda de Preguntas</h2>
+                <p style="font-size: 18px; color: var(--text-secondary); margin-bottom: 35px; line-height: 1.6;">Agradecemos sinceramente al honorable jurado calificador de la Universidad César Vallejo y abrimos el espacio para absolver sus interrogantes académicas.</p>
+                <div>
+                    <span class="badge-outline">Facultad de Ingeniería y Arquitectura</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PUERTO DE NAVEGACIÓN INFERIOR (CONTROLES) -->
+    <div class="navigation-dock">
+        <div class="actions-block">
+            <button class="control-button" id="back-slide" title="Anterior (Flecha Izquierda)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="control-button" id="forward-slide" title="Siguiente (Flecha Derecha / Espacio)"><i class="fa-solid fa-chevron-right"></i></button>
+            <span class="counter-label" id="counter-display">Slide 1 / 13</span>
+        </div>
+        
+        <div class="timeline-track">
+            <div class="timeline-fill" id="timeline-progress"></div>
+        </div>
+
+        <button class="control-button" id="go-fullscreen" title="Pantalla Completa"><i class="fa-solid fa-expand"></i></button>
+    </div>
+
+</div>
+
+<script>
+    // LÓGICA DE CONTROL INTEGRADO DE LA PRESENTACIÓN
+    const listSlides = document.querySelectorAll('.slide');
+    const btnBack = document.getElementById('back-slide');
+    const btnForward = document.getElementById('forward-slide');
+    const displayCounter = document.getElementById('counter-display');
+    const progressBarFill = document.getElementById('timeline-progress');
+    const btnFullscreen = document.getElementById('go-fullscreen');
+    const mainCanvas = document.querySelector('.presentation-canvas');
+
+    let currentSlide = 0;
+    const totalCount = listSlides.length;
+
+    function renderSlide() {
+        // Alternar visualización del slide activo
+        listSlides.forEach((slide, idx) => {
+            if (idx === currentSlide) {
+                slide.classList.add('active');
+                
+                // Animación de barras de gráfico en diapositiva 5
+                if (idx === 4) {
+                    setTimeout(() => {
+                        const fills = slide.querySelectorAll('.chart-fill-anim');
+                        fills.forEach(bar => {
+                            const targetWidth = bar.getAttribute('data-width');
+                            bar.style.width = targetWidth;
+                        });
+                    }, 200);
+                }
+            } else {
+                slide.classList.remove('active');
+                // Resetear barras de gráfico si salimos de la diapositiva 5
+                if (idx === 4) {
+                    const fills = slide.querySelectorAll('.chart-fill-anim');
+                    fills.forEach(bar => {
+                        bar.style.width = '0';
+                    });
+                }
+            }
+        });
+
+        // Actualizar datos del dock
+        displayCounter.textContent = `Slide ${currentSlide + 1} / ${totalCount}`;
+        const ratio = ((currentSlide + 1) / totalCount) * 100;
+        progressBarFill.style.width = `${ratio}%`;
+    }
+
+    function moveForward() {
+        if (currentSlide < totalCount - 1) {
+            currentSlide++;
+            renderSlide();
+        }
+    }
+
+    function moveBack() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            renderSlide();
+        }
+    }
+
+    // EVENTOS DE CONTROL MANUAL
+    btnForward.addEventListener('click', moveForward);
+    btnBack.addEventListener('click', moveBack);
+
+    // EVENTOS DE TECLADO
+    document.addEventListener('keydown', (evt) => {
+        if (evt.key === 'ArrowRight' || evt.key === ' ' || evt.key === 'Enter') {
+            evt.preventDefault();
+            moveForward();
+        } else if (evt.key === 'ArrowLeft') {
+            evt.preventDefault();
+            moveBack();
+        } else if (evt.key === 'Escape') {
+            if (mainCanvas.classList.contains('simulated-fullscreen')) {
+                deactivateSimulatedFullscreen();
+            }
+        }
+    });
+
+    // SISTEMA PANTALLA COMPLETA CON VISTA MAXIMIZADA DE RESPALDO (FALLBACK)
+    function activateSimulatedFullscreen() {
+        mainCanvas.classList.add('simulated-fullscreen');
+        btnFullscreen.innerHTML = '<i class="fa-solid fa-compress"></i>';
+    }
+
+    function deactivateSimulatedFullscreen() {
+        mainCanvas.classList.remove('simulated-fullscreen');
+        btnFullscreen.innerHTML = '<i class="fa-solid fa-expand"></i>';
+    }
+
+    function toggleFullscreen() {
+        const isNativeFs = document.fullscreenElement !== null && document.fullscreenElement !== undefined;
+        const isSimulatedFs = mainCanvas.classList.contains('simulated-fullscreen');
+
+        if (isNativeFs) {
+            document.exitFullscreen();
+        } else if (isSimulatedFs) {
+            deactivateSimulatedFullscreen();
+        } else {
+            // Intentar pantalla completa nativa del sistema
+            mainCanvas.requestFullscreen()
+            .then(() => {
+                btnFullscreen.innerHTML = '<i class="fa-solid fa-compress"></i>';
+            })
+            .catch(error => {
+                // Si el sandbox del iframe restringe permisos, usar el modo simulado por encima del viewport
+                activateSimulatedFullscreen();
+            });
+        }
+    }
+
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+
+    // Detectar cuando se sale de pantalla completa nativa por otros medios (ej. tecla F11 o gestos)
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+            btnFullscreen.innerHTML = '<i class="fa-solid fa-expand"></i>';
+        }
+    });
+
+    // SOPORTE SWIPE TÁCTIL (Deslizar para tabletas y móviles)
+    let pointerStartX = 0;
+    let pointerEndX = 0;
+
+    mainCanvas.addEventListener('touchstart', evt => {
+        pointerStartX = evt.changedTouches[0].screenX;
+    });
+
+    mainCanvas.addEventListener('touchend', evt => {
+        pointerEndX = evt.changedTouches[0].screenX;
+        const deltaX = pointerEndX - pointerStartX;
+        const sensitivity = 50; // Umbral de píxeles
+        
+        if (deltaX < -sensitivity) {
+            moveForward(); // Swipe izquierda -> Siguiente
+        } else if (deltaX > sensitivity) {
+            moveBack(); // Swipe derecha -> Anterior
+        }
+    });
+
+    // RENDERIZADO INICIAL
+    renderSlide();
+</script>
+
+</body>
+</html>
